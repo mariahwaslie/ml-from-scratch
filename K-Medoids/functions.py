@@ -33,7 +33,7 @@ def compute(points, medoid):
 
 
 def compute_cost(medoids, data,x_medoid_assignment):
-    cost_medoids = np.zeros(data.shape[1])
+    cost_medoids = np.zeros(len(medoids))
     for k in range(len(medoids)):
         # get x assigned to medoids 
         points= get_points(data,x_medoid_assignment,k)
@@ -57,7 +57,7 @@ def compute_cost(medoids, data,x_medoid_assignment):
 
     return medoids,x_medoid_assignment, np.array(cost_medoids)
 
-def k_medoids(data, k, stop=None):
+def k_medoids(data, k, stop=None, max_iter=100):
     # set seed 
     random_seed= 1
     np.random.seed(random_seed) 
@@ -76,7 +76,8 @@ def k_medoids(data, k, stop=None):
     while True:
     # get updated variables 
         medoids,x_medoid_assignment,m_cost = compute_cost(medoids, data,x_medoid_assignment)
-        new_cost_sum = np.sum(m_cost)
+        # total distance from every point to its assigned medoid
+        new_cost_sum = np.sum(np.linalg.norm(data - medoids[x_medoid_assignment], axis=1))
 
         # plot_iteration(data, medoids, x_medoid_assignment, iteration)
         # Store for Plotly
@@ -88,32 +89,22 @@ def k_medoids(data, k, stop=None):
     #     history.append(iteration_data)
         iteration += 1
 
-        if stop is not None:
-            if iteration== stop:
-                    return new_cost_sum,medoids,x_medoid_assignment
+        if stop is not None and iteration == stop:
+            return new_cost_sum, medoids, x_medoid_assignment
 
-    #     if new_cost_sum >= m_cost_sum:
-    #         break
-    #     m_cost_sum = new_cost_sum
+        # stop once the total cost stops falling (or after max_iter passes)
+        if new_cost_sum >= m_cost_sum or iteration >= max_iter:
+            break
+        m_cost_sum = new_cost_sum
 
+    # Plotly animation (not used yet):
     # frames = []
     # for h in history:
-    #     iteration = h["iteration"]
-    #     medoids = h["medoids"]
-    #     assignments = h["assignments"]
-        
     #     df_iter = pd.DataFrame(data, columns=["x", "y"])
-    #     df_iter["cluster"] = assignments
-    #     df_iter["iteration"] = iteration
+    #     df_iter["cluster"] = h["assignments"]
+    #     df_iter["iteration"] = h["iteration"]
     #     frames.append(df_iter)
-
     # df_plotly = pd.concat(frames, ignore_index=True)
-    # plot_kmedoids_animation(history,df_plotly)
+    # plot_kmedoids_animation(history, df_plotly)
 
-
-            
-        return new_cost_sum,medoids,x_medoid_assignment
-
-    
-
-
+    return new_cost_sum,medoids,x_medoid_assignment
