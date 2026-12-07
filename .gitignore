@@ -2,3 +2,6 @@
 k-means/__pycache__/
 *.py[cod]
 *$py.class
+# Genome data comes from Kaggle (zusmani/mygenome); download it instead of committing it
+k-means/Mother Genome.csv
+__pycache__/
